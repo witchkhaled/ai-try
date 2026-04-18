@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Physical Unit & Physics Measurement System Converter - Convert between SI, Imperial, CGS, and Natural units">
+    <title>PhysConvert - Physical Unit Converter</title>
+    
+    <!-- 
+    ================================================================
+    PHYSICAL UNIT & PHYSICS MEASUREMENT SYSTEM CONVERTER
+    ================================================================
+    
+    HOW TO RUN:
+    1. Save this file as index.html
+    2. Open in any modern web browser (Chrome, Firefox, Safari, Edge)
+    3. No server required - works offline after initial load
+    
+    SUPPORTED CATEGORIES & UNITS:
+    - Length: m, km, cm, mm, mi, ft, in, yd
+    - Mass: kg, g, mg, lb, oz, slug
+    - Time: s, min, h, day, year
+    - Temperature: °C, °F, K (formula-based conversion)
+    - Force: N, lbf, dyn, kgf
+    - Energy: J, kJ, cal, kcal, eV, BTU, Wh
+    - Pressure: Pa, kPa, bar, atm, psi, torr
+    
+    PHYSICS SYSTEMS REFERENCED:
+    - SI (International System of Units)
+    - Imperial/US Customary
+    - CGS (Centimeter-Gram-Second)
+    - Natural Units (Planck, atomic)
+    
+    ================================================================
+    -->
+    
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- External Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Skip Link for Accessibility -->
+    <a href="#converter" class="sr-only">Skip to converter</a>
+    
+    <!-- Header -->
+    <header role="banner">
+        <div class="header-content">
+            <a href="#" class="logo" aria-label="PhysConvert Home">
+                <div class="logo-icon">P</div>
+                <span>PhysConvert</span>
+            </a>
+            <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+                <span class="theme-icon">🌙</span>
+                <span class="theme-text">Dark</span>
+            </button>
+        </div>
+    </header>
+    
+    <!-- Hero Section -->
+    <section class="hero" aria-labelledby="hero-title">
+        <div class="container">
+            <h1 id="hero-title">Physical Unit Converter</h1>
+            <p>Convert between measurement systems with precision. Support for SI, Imperial, CGS, and Natural units across multiple physical quantities.</p>
+            <a href="#converter" class="hero-cta">
+                Start Converting
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+            </a>
+        </div>
+    </section>
+    
+    <!-- Converter Section -->
+    <section id="converter" class="converter-section" aria-labelledby="converter-title">
+        <div class="container">
+            <div class="converter-panel">
+                <h2 id="converter-title" class="sr-only">Unit Converter</h2>
+                
+                <div class="converter-grid">
+                    <!-- Source Side -->
+                    <div class="form-group">
+                        <label for="category">Category</label>
+                        <select id="category" aria-describedby="category-desc">
+                            <option value="length">Length</option>
+                            <option value="mass">Mass</option>
+                            <option value="time">Time</option>
+                            <option value="temperature">Temperature</option>
+                            <option value="force">Force</option>
+                            <option value="energy">Energy</option>
+                            <option value="pressure">Pressure</option>
+                        </select>
+                        <span id="category-desc" class="sr-only">Select the type of measurement to convert</span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sourceUnit">From</label>
+                        <select id="sourceUnit" aria-describedby="source-desc"></select>
+                        <span id="source-desc" class="sr-only">Select source unit</span>
+                    </div>
+                    
+                    <!-- Swap Button Row -->
+                    <div class="swap-container" style="grid-column: 1 / -1;">
+                        <button class="swap-btn" id="swapBtn" aria-label="Swap source and target units" title="Swap Units">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/>
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <!-- Target Side -->
+                    <div class="form-group">
+                        <label for="targetUnit">To</label>
+                        <select id="targetUnit" aria-describedby="target-desc"></select>
+                        <span id="target-desc" class="sr-only">Select target unit</span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="inputValue">Value</label>
+                        <input type="number" id="inputValue" placeholder="Enter value" step="any" aria-describedby="input-desc">
+                        <span id="input-desc" class="sr-only">Enter the numeric value to convert</span>
+                        <span class="error-message" id="inputError" role="alert">Please enter a valid number</span>
+                    </div>
+                </div>
+                
+                <button class="convert-btn" id="convertBtn">Convert</button>
+                
+                <!-- Result Display -->
+                <div class="result-section" id="resultSection" aria-live="polite" aria-atomic="true">
+                    <div class="result-label">Result</div>
+                    <div class="result-value" id="resultValue">—</div>
+                    <div class="result-formula" id="resultFormula"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Physics Systems Reference -->
+    <section class="systems-section" aria-labelledby="systems-title">
+        <div class="container">
+            <h2 id="systems-title" class="section-title">Physics Measurement Systems</h2>
+            <div class="systems-grid">
+                <article class="system-card">
+                    <h3>
+                        <div class="system-icon">SI</div>
+                        International System (SI)
+                    </h3>
+                    <p>The modern form of the metric system. Based on seven base units: meter, kilogram, second, ampere, kelvin, mole, and candela. Used globally in science and most countries for everyday measurements.</p>
+                </article>
+                
+                <article class="system-card">
+                    <h3>
+                        <div class="system-icon">US</div>
+                        Imperial / US Customary
+                    </h3>
+                    <p>Traditional system used primarily in the United States. Includes units like feet, pounds, Fahrenheit, and BTU. Still common in engineering, aviation, and everyday life in the US.</p>
+                </article>
+                
+                <article class="system-card">
+                    <h3>
+                        <div class="system-icon">CGS</div>
+                        CGS System
+                    </h3>
+                    <p>Centimeter-Gram-Second system. A variant of the metric system using centimeters, grams, and seconds as base units. Commonly used in physics, especially electromagnetism (Gaussian units).</p>
+                </article>
+                
+                <article class="system-card">
+                    <h3>
+                        <div class="system-icon">ℏ</div>
+                        Natural Units
+                    </h3>
+                    <p>Systems where fundamental physical constants are set to 1. Examples include Planck units and atomic units. Used in theoretical physics to simplify equations and reveal fundamental relationships.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer role="contentinfo">
+        <div class="footer-content">
+            <p class="footer-text">© 2024 PhysConvert. Built with vanilla HTML, CSS, and JavaScript.</p>
+            <p class="footer-text">Designed for accuracy, accessibility, and offline functionality.</p>
+            <div class="disclaimer">
+                <strong>Disclaimer:</strong> This converter is provided for educational and reference purposes. While care has been taken to ensure accuracy, always verify critical calculations with authoritative sources. Conversion factors are based on standard definitions and may have slight variations in specialized contexts.
+            </div>
+        </div>
+    </footer>
+    
+    <!-- External JavaScript -->
+    <script src="script.js"></script>
+</body>
+</html>
