@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Physical Unit & Physics Measurement System Converter - Convert between SI, Imperial, CGS, and Natural units">
+    <title>PhysConvert - Physical Unit Converter</title>
+    
+    <!-- 
+    ================================================================
+    PHYSICAL UNIT & PHYSICS MEASUREMENT SYSTEM CONVERTER
+    ================================================================
+    
+    HOW TO RUN:
+    1. Save this file as index.html
+    2. Open in any modern web browser (Chrome, Firefox, Safari, Edge)
+    3. No server required - works offline after initial load
+    
+    SUPPORTED CATEGORIES & UNITS:
+    - Length: m, km, cm, mm, mi, ft, in, yd
+    - Mass: kg, g, mg, lb, oz, slug
+    - Time: s, min, h, day, year
+    - Temperature: °C, °F, K (formula-based conversion)
+    - Force: N, lbf, dyn, kgf
+    - Energy: J, kJ, cal, kcal, eV, BTU, Wh
+    - Pressure: Pa, kPa, bar, atm, psi, torr
+    
+    PHYSICS SYSTEMS REFERENCED:
+    - SI (International System of Units)
+    - Imperial/US Customary
+    - CGS (Centimeter-Gram-Second)
+    - Natural Units (Planck, atomic)
+    
+    ================================================================
+    -->
+    
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ============================================
+           CSS VARIABLES & THEME CONFIGURATION
+           ============================================ */
+        :root {
+            /* Light Mode Colors */
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-light: #dbeafe;
+            --accent: #06b6d4;
+            --accent-light: #cffafe;
+            
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #f1f5f9;
+            
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            
+            --border: #e2e8f0;
+            --shadow: rgba(0, 0, 0, 0.1);
+            --shadow-lg: rgba(0, 0, 0, 0.15);
+            
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+            
+            --transition: 0.2s ease;
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        [data-theme="dark"] {
+            /* Dark Mode Colors */
+            --primary: #3b82f6;
+            --primary-hover: #60a5fa;
+            --primary-light: #1e3a5f;
+            --accent: #22d3ee;
+            --accent-light: #164e5a;
+            
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #64748b;
+            
+            --border: #334155;
+            --shadow: rgba(0, 0, 0, 0.3);
+            --shadow-lg: rgba(0, 0, 0, 0.5);
+        }
+        
+        /* ============================================
+           RESET & BASE STYLES
+           ============================================ */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: var(--font-family);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background-color var(--transition), color var(--transition);
+            min-height: 100vh;
+        }
+        
+        /* ============================================
+           UTILITY CLASSES
+           ============================================ */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+        
+        /* ============================================
+           HEADER & NAVIGATION
+           ============================================ */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--bg-primary);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+            background: rgba(var(--bg-primary), 0.9);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+        }
+        
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .theme-toggle {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 8px 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            transition: all var(--transition);
+        }
+        
+        .theme-toggle:hover {
+            background: var(--border);
+        }
+        
+        .theme-toggle:focus {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+        
+        /* ============================================
+           HERO SECTION
+           ============================================ */
+        .hero {
+            padding: 80px 20px 60px;
+            text-align: center;
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+        }
+        
+        .hero h1 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hero p {
+            font-size: clamp(1rem, 2vw, 1.25rem);
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 32px;
+        }
+        
+        .hero-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--primary);
+            color: white;
+            padding: 14px 28px;
+            border-radius: var(--radius-md);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all var(--transition);
+            box-shadow: 0 4px 14px var(--shadow);
+        }
+        
+        .hero-cta:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--shadow-lg);
+        }
+        
+        .hero-cta:focus {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+        
+        /* ============================================
+           CONVERTER PANEL
+           ============================================ */
+        .converter-section {
+            padding: 60px 20px;
+        }
+        
+        .converter-panel {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 40px;
+            max-width: 800px;
+            margin: 0 auto;
+            box-shadow: 0 10px 40px var(--shadow);
+        }
+        
+        .converter-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        
+        @media (max-width: 768px) {
+            .converter-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .form-group label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        
+        select, input[type="number"], input[type="text"] {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-family: var(--font-family);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all var(--transition);
+        }
+        
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+        
+        select.error, input.error {
+            border-color: var(--error);
+        }
+        
+        .error-message {
+            color: var(--error);
+            font-size: 0.85rem;
+            display: none;
+        }
+        
+        .error-message.visible {
+            display: block;
+        }
+        
+        .swap-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 12px 0;
+        }
+        
+        .swap-btn {
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border);
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition);
+            color: var(--text-secondary);
+        }
+        
+        .swap-btn:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            transform: rotate(180deg);
+        }
+        
+        .swap-btn:focus {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+        
+        .swap-btn svg {
+            width: 24px;
+            height: 24px;
+        }
+        
+        .convert-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition);
+            margin-top: 24px;
+            box-shadow: 0 4px 14px var(--shadow);
+        }
+        
+        .convert-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--shadow-lg);
+        }
+        
+        .convert-btn:focus {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+        
+        .convert-btn:active {
+            transform: translateY(0);
+        }
+        
+        /* ============================================
+           RESULT DISPLAY
+           ============================================ */
+        .result-section {
+            margin-top: 32px;
+            padding: 24px;
+            background: var(--bg-primary);
+            border: 2px solid var(--border);
+            border-radius: var(--radius-md);
+            text-align: center;
+        }
+        
+        .result-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+        
+        .result-value {
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            font-weight: 700;
+            color: var(--primary);
+            word-break: break-all;
+        }
+        
+        .result-formula {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-family: monospace;
+        }
+        
+        /* ============================================
+           PHYSICS SYSTEMS REFERENCE
+           ============================================ */
+        .systems-section {
+            padding: 60px 20px;
+            background: var(--bg-secondary);
+        }
+        
+        .section-title {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 40px;
+            color: var(--text-primary);
+        }
+        
+        .systems-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .system-card {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            transition: all var(--transition);
+        }
+        
+        .system-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px var(--shadow);
+            border-color: var(--primary);
+        }
+        
+        .system-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 12px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .system-card p {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+        
+        .system-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--primary-light);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+        
+        /* ============================================
+           FOOTER
+           ============================================ */
+        footer {
+            padding: 40px 20px;
+            background: var(--bg-primary);
+            border-top: 1px solid var(--border);
+            text-align: center;
+        }
+        
+        .footer-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .footer-text {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 16px;
+        }
+        
+        .disclaimer {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            padding: 16px;
+            background: var(--bg-tertiary);
+            border-radius: var(--radius-md);
+            margin-top: 24px;
+        }
+        
+        /* ============================================
+           RESPONSIVE BREAKPOINTS
+           ============================================ */
+        @media (max-width: 768px) {
+            .hero {
+                padding: 60px 20px 40px;
+            }
+            
+            .converter-panel {
+                padding: 24px;
+            }
+            
+            .header-content {
+                padding: 12px 20px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .hero h1 {
+                font-size: 1.75rem;
+            }
+            
+            .converter-panel {
+                padding: 20px;
+                border-radius: var(--radius-lg);
+            }
+            
+            .result-value {
+                font-size: 1.5rem;
+            }
+        }
+        
+        /* ============================================
+           ANIMATIONS & TRANSITIONS
+           ============================================ */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.3s ease forwards;
+        }
+        
+        /* Focus visible for accessibility */
+        :focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+        
+        /* High contrast mode support */
+        @media (prefers-contrast: high) {
+            :root {
+                --border: #000;
+                --text-muted: #333;
+            }
+            
+            [data-theme="dark"] {
+                --border: #fff;
+                --text-muted: #ccc;
+            }
+        }
+        
+        /* Reduced motion support */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Skip Link for Accessibility -->
+    <a href="#converter" class="sr-only">Skip to converter</a>
+    
+    <!-- Header -->
+    <header role="banner">
+        <div class="header-content">
+            <a href="#" class="logo" aria-label="PhysConvert Home">
+                <div class="logo-icon">P</div>
+                <span>PhysConvert</span>
+            </a>
+            <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+                <span class="theme-icon">🌙</span>
+                <span class="theme-text">Dark</span>
+            </button>
+        </div>
+    </header>
+    
+    <!-- Hero Section -->
+    <section class="hero" aria-labelledby="hero-title">
+        <div class="container">
+            <h1 id="hero-title">Physical Unit Converter</h1>
+            <p>Convert between measurement systems with precision. Support for SI, Imperial, CGS, and Natural units across multiple physical quantities.</p>
+            <a href="#converter" class="hero-cta">
+                Start Converting
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+            </a>
+        </div>
+    </section>
+    
+    <!-- Converter Section -->
+    <section id="converter" class="converter-section" aria-labelledby="converter-title">
+        <div class="container">
+            <div class="converter-panel">
+                <h2 id="converter-title" class="sr-only">Unit Converter</h2>
+                
+                <div class="converter-grid">
+                    <!-- Source Side -->
+                    <div class="form-group">
+                        <label for="category">Category</label>
+                        <select id="category" aria-describedby="category-desc">
+                            <option value="length">Length</option>
+                            <option value="mass">Mass</option>
+                            <option value="time">Time</option>
+                            <option value="temperature">Temperature</option>
+                            <option value="force">Force</option>
+                            <option value="energy">Energy</option>
+                            <option value="pressure">Pressure</option>
+                        </select>
+                        <span id="category-desc" class="sr-only">Select the type of measurement to convert</span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sourceUnit">From</label>
+                        <select id="sourceUnit" aria-describedby="source-desc"></select>
+                        <span id="source-desc" class="sr-only">Select source unit</span>
+                    </div>
+                    
+                    <!-- Swap Button Row -->
+                    <div class="swap-container" style="grid-column: 1 / -1;">
+                        <button class="swap-btn" id="swapBtn" aria-label="Swap source and target units" title="Swap Units">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/>
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <!-- Target Side -->
+                    <div class="form-group">
+                        <label for="targetUnit">To</label>
+                        <select id="targetUnit" aria-describedby="target-desc"></select>
+                        <span id="target-desc" class="sr-only">Select target unit</span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="inputValue">Value</label>
+                        <input type="number" id="inputValue" placeholder="Enter value" step="any" aria-describedby="input-desc">
+                        <span id="input-desc" class="sr-only">Enter the numeric value to convert</span>
+                        <span class="error-message" id="inputError" role="alert">Please enter a valid number</span>
+                    </div>
+                </div>
+                
+                <button class="convert-btn" id="convertBtn">Convert</button>
+                
+                <!-- Result Display -->
+                <div class="result-section" id="resultSection" aria-live="polite" aria-atomic="true">
+                    <div class="result-label">Result</div>
+                    <div class="result-value" id="resultValue">—</div>
+                    <div class="result-formula" id="resultFormula"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Physics Systems Reference -->
+    <section class="systems-section" aria-labelledby="systems-title">
+        <div class="container">
+            <h2 id="systems-title" class="section-title">Physics Measurement Systems</h2>
+            <div class="systems-grid">
+                <article class="system-card">
+                    <h3>
+                        <div class="system-icon">SI</div>
+                        International System (SI)
+                    </h3>
+                    <p>The modern form of the metric system. Based on seven base units: meter, kilogram, second, ampere, kelvin, mole, and candela. Used globally in science and most countries for everyday measurements.</p>
+                </article>
+                
+                <article class="system-card">
+                    <h3>
+                        <div class="system-icon">US</div>
+                        Imperial / US Customary
+                    </h3>
+                    <p>Traditional system used primarily in the United States. Includes units like feet, pounds, Fahrenheit, and BTU. Still common in engineering, aviation, and everyday life in the US.</p>
+                </article>
+                
+                <article class="system-card">
+                    <h3>
+                        <div class="system-icon">CGS</div>
+                        CGS System
+                    </h3>
+                    <p>Centimeter-Gram-Second system. A variant of the metric system using centimeters, grams, and seconds as base units. Commonly used in physics, especially electromagnetism (Gaussian units).</p>
+                </article>
+                
+                <article class="system-card">
+                    <h3>
+                        <div class="system-icon">ℏ</div>
+                        Natural Units
+                    </h3>
+                    <p>Systems where fundamental physical constants are set to 1. Examples include Planck units and atomic units. Used in theoretical physics to simplify equations and reveal fundamental relationships.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer role="contentinfo">
+        <div class="footer-content">
+            <p class="footer-text">© 2024 PhysConvert. Built with vanilla HTML, CSS, and JavaScript.</p>
+            <p class="footer-text">Designed for accuracy, accessibility, and offline functionality.</p>
+            <div class="disclaimer">
+                <strong>Disclaimer:</strong> This converter is provided for educational and reference purposes. While care has been taken to ensure accuracy, always verify critical calculations with authoritative sources. Conversion factors are based on standard definitions and may have slight variations in specialized contexts.
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        /* ============================================
+           CONVERSION ENGINE
+           ============================================ */
+        
+        // Unit definitions with conversion factors to base unit
+        // For linear conversions: value_in_base = value * factor
+        // For temperature: special handling required
+        
+        const unitData = {
+            length: {
+                base: 'm',
+                units: {
+                    m: { factor: 1, name: 'Meter (m)' },
+                    km: { factor: 1000, name: 'Kilometer (km)' },
+                    cm: { factor: 0.01, name: 'Centimeter (cm)' },
+                    mm: { factor: 0.001, name: 'Millimeter (mm)' },
+                    mi: { factor: 1609.344, name: 'Mile (mi)' },
+                    ft: { factor: 0.3048, name: 'Foot (ft)' },
+                    in: { factor: 0.0254, name: 'Inch (in)' },
+                    yd: { factor: 0.9144, name: 'Yard (yd)' }
+                }
+            },
+            mass: {
+                base: 'kg',
+                units: {
+                    kg: { factor: 1, name: 'Kilogram (kg)' },
+                    g: { factor: 0.001, name: 'Gram (g)' },
+                    mg: { factor: 0.000001, name: 'Milligram (mg)' },
+                    lb: { factor: 0.45359237, name: 'Pound (lb)' },
+                    oz: { factor: 0.028349523125, name: 'Ounce (oz)' },
+                    slug: { factor: 14.593902937, name: 'Slug' }
+                }
+            },
+            time: {
+                base: 's',
+                units: {
+                    s: { factor: 1, name: 'Second (s)' },
+                    min: { factor: 60, name: 'Minute (min)' },
+                    h: { factor: 3600, name: 'Hour (h)' },
+                    day: { factor: 86400, name: 'Day' },
+                    year: { factor: 31557600, name: 'Year (Julian)' }
+                }
+            },
+            temperature: {
+                base: 'K',
+                units: {
+                    K: { name: 'Kelvin (K)' },
+                    C: { name: 'Celsius (°C)' },
+                    F: { name: 'Fahrenheit (°F)' }
+                }
+            },
+            force: {
+                base: 'N',
+                units: {
+                    N: { factor: 1, name: 'Newton (N)' },
+                    lbf: { factor: 4.4482216152605, name: 'Pound-force (lbf)' },
+                    dyn: { factor: 0.00001, name: 'Dyne (dyn)' },
+                    kgf: { factor: 9.80665, name: 'Kilogram-force (kgf)' }
+                }
+            },
+            energy: {
+                base: 'J',
+                units: {
+                    J: { factor: 1, name: 'Joule (J)' },
+                    kJ: { factor: 1000, name: 'Kilojoule (kJ)' },
+                    cal: { factor: 4.184, name: 'Calorie (cal)' },
+                    kcal: { factor: 4184, name: 'Kilocalorie (kcal)' },
+                    eV: { factor: 1.602176634e-19, name: 'Electronvolt (eV)' },
+                    BTU: { factor: 1055.05585262, name: 'British Thermal Unit (BTU)' },
+                    Wh: { factor: 3600, name: 'Watt-hour (Wh)' }
+                }
+            },
+            pressure: {
+                base: 'Pa',
+                units: {
+                    Pa: { factor: 1, name: 'Pascal (Pa)' },
+                    kPa: { factor: 1000, name: 'Kilopascal (kPa)' },
+                    bar: { factor: 100000, name: 'Bar' },
+                    atm: { factor: 101325, name: 'Atmosphere (atm)' },
+                    psi: { factor: 6894.757293168, name: 'PSI' },
+                    torr: { factor: 133.322368421, name: 'Torr' }
+                }
+            }
+        };
+        
+        /* ============================================
+           CONVERSION FUNCTIONS
+           ============================================ */
+        
+        // Standard linear conversion (most units)
+        function convertLinear(value, fromUnit, toUnit, category) {
+            const data = unitData[category];
+            const fromFactor = data.units[fromUnit].factor;
+            const toFactor = data.units[toUnit].factor;
+            
+            // Convert to base unit, then to target unit
+            const baseValue = value * fromFactor;
+            const result = baseValue / toFactor;
+            
+            return {
+                value: result,
+                formula: `${value} ${fromUnit} × (${fromFactor} / ${toFactor}) = ${result}`
+            };
+        }
+        
+        // Temperature conversion (offset + scale)
+        function convertTemperature(value, fromUnit, toUnit) {
+            let kelvin;
+            let formula;
+            
+            // Convert to Kelvin first
+            switch (fromUnit) {
+                case 'K':
+                    kelvin = value;
+                    formula = `${value} K`;
+                    break;
+                case 'C':
+                    kelvin = value + 273.15;
+                    formula = `${value}°C + 273.15 = ${kelvin} K`;
+                    break;
+                case 'F':
+                    kelvin = (value - 32) * 5/9 + 273.15;
+                    formula = `(${value}°F - 32) × 5/9 + 273.15 = ${kelvin} K`;
+                    break;
+            }
+            
+            // Convert from Kelvin to target
+            let result;
+            switch (toUnit) {
+                case 'K':
+                    result = kelvin;
+                    formula += ` → ${result} K`;
+                    break;
+                case 'C':
+                    result = kelvin - 273.15;
+                    formula += ` → ${result}°C`;
+                    break;
+                case 'F':
+                    result = (kelvin - 273.15) * 9/5 + 32;
+                    formula += ` → ${result}°F`;
+                    break;
+            }
+            
+            return {
+                value: result,
+                formula: formula
+            };
+        }
+        
+        // Main conversion function
+        function convert(value, fromUnit, toUnit, category) {
+            if (category === 'temperature') {
+                return convertTemperature(value, fromUnit, toUnit);
+            } else {
+                return convertLinear(value, fromUnit, toUnit, category);
+            }
+        }
+        
+        // Format result with appropriate precision
+        function formatResult(value) {
+            // Handle very large or very small numbers with scientific notation
+            if (Math.abs(value) >= 1e10 || (Math.abs(value) < 1e-6 && value !== 0)) {
+                return value.toExponential(6);
+            }
+            
+            // Use toPrecision to avoid floating-point drift, then clean up
+            const precise = Number(parseFloat(value.toPrecision(10)));
+            
+            // Format with appropriate decimal places
+            if (Number.isInteger(precise)) {
+                return precise.toString();
+            }
+            
+            // Remove trailing zeros
+            return parseFloat(precise.toFixed(10)).toString();
+        }
+        
+        /* ============================================
+           UI CONTROLLER
+           ============================================ */
+        
+        class ConverterUI {
+            constructor() {
+                // DOM Elements
+                this.categorySelect = document.getElementById('category');
+                this.sourceUnitSelect = document.getElementById('sourceUnit');
+                this.targetUnitSelect = document.getElementById('targetUnit');
+                this.inputField = document.getElementById('inputValue');
+                this.convertBtn = document.getElementById('convertBtn');
+                this.swapBtn = document.getElementById('swapBtn');
+                this.resultValue = document.getElementById('resultValue');
+                this.resultFormula = document.getElementById('resultFormula');
+                this.resultSection = document.getElementById('resultSection');
+                this.inputError = document.getElementById('inputError');
+                this.themeToggle = document.getElementById('themeToggle');
+                
+                // State
+                this.currentCategory = 'length';
+                
+                // Initialize
+                this.init();
+            }
+            
+            init() {
+                this.populateUnits();
+                this.setupEventListeners();
+                this.loadTheme();
+            }
+            
+            populateUnits() {
+                const category = this.categorySelect.value;
+                const units = unitData[category].units;
+                
+                // Clear existing options
+                this.sourceUnitSelect.innerHTML = '';
+                this.targetUnitSelect.innerHTML = '';
+                
+                // Populate dropdowns
+                Object.entries(units).forEach(([key, data]) => {
+                    const option1 = document.createElement('option');
+                    option1.value = key;
+                    option1.textContent = data.name;
+                    this.sourceUnitSelect.appendChild(option1);
+                    
+                    const option2 = document.createElement('option');
+                    option2.value = key;
+                    option2.textContent = data.name;
+                    this.targetUnitSelect.appendChild(option2);
+                });
+                
+                // Set default target to second option if available
+                if (Object.keys(units).length > 1) {
+                    this.targetUnitSelect.selectedIndex = 1;
+                }
+            }
+            
+            setupEventListeners() {
+                // Category change
+                this.categorySelect.addEventListener('change', () => {
+                    this.currentCategory = this.categorySelect.value;
+                    this.populateUnits();
+                    this.clearResult();
+                });
+                
+                // Convert button
+                this.convertBtn.addEventListener('click', () => this.performConversion());
+                
+                // Swap button
+                this.swapBtn.addEventListener('click', () => this.swapUnits());
+                
+                // Real-time conversion on input
+                this.inputField.addEventListener('input', () => {
+                    if (this.inputField.value !== '') {
+                        this.performConversion();
+                    } else {
+                        this.clearResult();
+                    }
+                });
+                
+                // Also convert on unit change if there's a value
+                this.sourceUnitSelect.addEventListener('change', () => {
+                    if (this.inputField.value !== '') {
+                        this.performConversion();
+                    }
+                });
+                
+                this.targetUnitSelect.addEventListener('change', () => {
+                    if (this.inputField.value !== '') {
+                        this.performConversion();
+                    }
+                });
+                
+                // Enter key to convert
+                this.inputField.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.performConversion();
+                    }
+                });
+                
+                // Theme toggle
+                this.themeToggle.addEventListener('click', () => this.toggleTheme());
+                
+                // Keyboard shortcut for swap (Alt+S)
+                document.addEventListener('keydown', (e) => {
+                    if (e.altKey && e.key === 's') {
+                        e.preventDefault();
+                        this.swapUnits();
+                    }
+                });
+            }
+            
+            validateInput() {
+                const value = this.inputField.value.trim();
+                
+                if (value === '') {
+                    this.showError('Please enter a value');
+                    return null;
+                }
+                
+                const numValue = parseFloat(value);
+                
+                if (isNaN(numValue)) {
+                    this.showError('Please enter a valid number');
+                    return null;
+                }
+                
+                if (!isFinite(numValue)) {
+                    this.showError('Value is too large');
+                    return null;
+                }
+                
+                // Temperature validation
+                if (this.currentCategory === 'temperature') {
+                    const sourceUnit = this.sourceUnitSelect.value;
+                    if (sourceUnit === 'K' && numValue < 0) {
+                        this.showError('Kelvin cannot be negative (absolute zero is 0 K)');
+                        return null;
+                    }
+                    if (sourceUnit === 'C' && numValue < -273.15) {
+                        this.showError('Celsius cannot be below -273.15°C (absolute zero)');
+                        return null;
+                    }
+                    if (sourceUnit === 'F' && numValue < -459.67) {
+                        this.showError('Fahrenheit cannot be below -459.67°F (absolute zero)');
+                        return null;
+                    }
+                }
+                
+                this.hideError();
+                return numValue;
+            }
+            
+            showError(message) {
+                this.inputError.textContent = message;
+                this.inputError.classList.add('visible');
+                this.inputField.classList.add('error');
+                this.inputField.setAttribute('aria-invalid', 'true');
+            }
+            
+            hideError() {
+                this.inputError.classList.remove('visible');
+                this.inputField.classList.remove('error');
+                this.inputField.setAttribute('aria-invalid', 'false');
+            }
+            
+            performConversion() {
+                const value = this.validateInput();
+                
+                if (value === null) {
+                    this.clearResult();
+                    return;
+                }
+                
+                const fromUnit = this.sourceUnitSelect.value;
+                const toUnit = this.targetUnitSelect.value;
+                
+                try {
+                    const result = convert(value, fromUnit, toUnit, this.currentCategory);
+                    this.displayResult(result, fromUnit, toUnit);
+                } catch (error) {
+                    this.showError('Conversion error occurred');
+                    console.error(error);
+                }
+            }
+            
+            displayResult(result, fromUnit, toUnit) {
+                const formattedValue = formatResult(result.value);
+                const fromName = unitData[this.currentCategory].units[fromUnit].name.split(' ')[0];
+                const toName = unitData[this.currentCategory].units[toUnit].name.split(' ')[0];
+                
+                this.resultValue.textContent = `${formattedValue} ${toName}`;
+                this.resultFormula.textContent = result.formula;
+                this.resultSection.classList.add('fade-in');
+                
+                // Remove animation class after it completes
+                setTimeout(() => {
+                    this.resultSection.classList.remove('fade-in');
+                }, 300);
+            }
+            
+            clearResult() {
+                this.resultValue.textContent = '—';
+                this.resultFormula.textContent = '';
+            }
+            
+            swapUnits() {
+                const temp = this.sourceUnitSelect.value;
+                this.sourceUnitSelect.value = this.targetUnitSelect.value;
+                this.targetUnitSelect.value = temp;
+                
+                // Trigger conversion if there's a value
+                if (this.inputField.value !== '') {
+                    this.performConversion();
+                }
+                
+                // Visual feedback
+                this.swapBtn.style.transform = 'rotate(180deg)';
+                setTimeout(() => {
+                    this.swapBtn.style.transform = 'rotate(0deg)';
+                }, 200);
+            }
+            
+            // Theme Management
+            loadTheme() {
+                const savedTheme = localStorage.getItem('theme');
+                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                
+                if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                    this.setTheme('dark');
+                } else {
+                    this.setTheme('light');
+                }
+            }
+            
+            toggleTheme() {
+                const currentTheme = document.documentElement.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                this.setTheme(newTheme);
+                localStorage.setItem('theme', newTheme);
+            }
+            
+            setTheme(theme) {
+                document.documentElement.setAttribute('data-theme', theme);
+                const icon = this.themeToggle.querySelector('.theme-icon');
+                const text = this.themeToggle.querySelector('.theme-text');
+                
+                if (theme === 'dark') {
+                    icon.textContent = '☀️';
+                    text.textContent = 'Light';
+                } else {
+                    icon.textContent = '🌙';
+                    text.textContent = 'Dark';
+                }
+            }
+        }
+        
+        /* ============================================
+           INITIALIZATION
+           ============================================ */
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            new ConverterUI();
+        });
+    </script>
+</body>
+</html>
